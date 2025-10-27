@@ -1,0 +1,50 @@
+/**
+ * Inserts the formatted date at Line 5 and a bulleted list item at Line 6 
+ * of the document, using the most reliable insertion methods.
+ */
+function insertContentAtLineFiveFinal() {
+  
+  // Target Document ID (The reliable ID)
+  const docId = "1HAWgQWkAesJOr4KzicRLZrIw6KsaPqlpRNjNrzFZouA"; 
+  const targetIndex = 4; // Index 4 is Line 5
+  
+  try {
+    const doc = DocumentApp.openById(docId);
+    const body = doc.getBody();
+    
+    // Check if the document has enough lines
+    const numChildren = body.getNumChildren();
+    if (numChildren < targetIndex) {
+      Logger.log("ERROR: Document has less than 4 lines. Please ensure at least 4 lines exist before running.");
+      return; 
+    }
+    
+    // --- Step 1: Prepare the Content ---
+    const today = new Date();
+    const scriptTimeZone = Session.getScriptTimeZone();
+    const dateText = Utilities.formatDate(today, scriptTimeZone, "MMM dd, yyyy");
+    
+    // --- Step 2: Insert Date (Line 5) ---
+    
+    // a) Insert the Date at Index 4 (Line 5)
+    const dateParagraph = body.insertParagraph(targetIndex, dateText);
+    dateParagraph.setBold(false).setFontSize(12);
+
+    // --- Step 3: Insert Bulleted List Item (Line 6) ---
+    
+    const checklistIndex = targetIndex + 1; // Index 5 is Line 6
+    
+    // b) Insert the ListItem directly to avoid casting errors.
+    const newListItem = body.insertListItem(checklistIndex, "");
+    
+    // Set the standard bullet style (a solid circle)
+    newListItem.setGlyphType(DocumentApp.GlyphType.BULLET) 
+               .setNestingLevel(0);
+               
+    doc.saveAndClose();
+    Logger.log("SUCCESS: Date inserted at Line 5, Bulleted item at Line 6.");
+    
+  } catch (e) {
+    Logger.log("FATAL ERROR: Script failed to run. Error: " + e.toString());
+  }
+}
